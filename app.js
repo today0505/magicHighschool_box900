@@ -53,14 +53,14 @@
     const n = $("#nick").value.trim(); if (!Sync.validNick(n)) return msg("닉네임은 2~12자이고 특수문자(. , / ( ) % & ? = 등)는 쓸 수 없습니다.");
     msg("확인 중…", true);
     try { const r = await Sync.register(n, checked); if (r === "dup") return msg("이미 사용 중인 닉네임입니다. 다른 이름을 입력하세요."); msg("등록했습니다.", true); acctBtn(); setTimeout(closeAll, 700); }
-    catch { msg("서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요."); }
+    catch (e) { msg("서버 오류: " + (e && e.message ? e.message : "연결 실패")); }
   };
   $("#loginBtn").onclick = async () => {
     const n = $("#nick").value.trim(); if (!Sync.validNick(n)) return msg("닉네임은 2~12자이고 특수문자(. , / ( ) % & ? = 등)는 쓸 수 없습니다.");
     msg("불러오는 중…", true);
     try { const r = await Sync.login(n); if (r === "none") return msg("등록된 닉네임이 아닙니다. '새 닉네임으로 등록'을 눌러 주세요.");
       Sync.clearQueue(); applyRemote(r); render(); acctBtn(); msg("불러왔습니다.", true); setTimeout(closeAll, 700); }
-    catch { msg("서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요."); }
+    catch (e) { msg("서버 오류: " + (e && e.message ? e.message : "연결 실패")); }
   };
   $("#logoutBtn").onclick = () => { Sync.logout(); acctBtn(); closeAll(); toast("로그아웃했습니다. 이 기기의 체크는 그대로 남아 있습니다."); };
 

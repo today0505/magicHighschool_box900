@@ -11,7 +11,8 @@
   let nick = jget(LS.nick, null), queue = jget(LS.q, {}), busy = false, status = ON ? (nick ? "ok" : "off") : "nodb", listeners = [];
   const emit = () => listeners.forEach((f) => f(status));
   const q = (n) => encodeURIComponent(n);
-  const req = (path, opt = {}) => fetch(`${URL_}/rest/v1/${path}`, { ...opt, headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, "Content-Type": "application/json", ...(opt.headers || {}) } });
+  const req = (path, opt = {}) => fetch(`${URL_}/rest/v1/${path}`, { ...opt, headers: { apikey: KEY, ...(KEY.startsWith("eyJ") ? { Authorization: `Bearer ${KEY}` } : {}), "Content-Type": "application/json", ...(opt.headers || {}) } });
+  const bad = async (r) => new Error(`${r.status} ${(await r.text().catch(() => "")).slice(0, 140)}`);
   const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
 
   async function flush() {
@@ -53,12 +54,12 @@
     async register(n, initial) { // 중복이면 "dup"
       n = n.trim();
       const r = await req("users", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ nick: n }) });
-      if (r.status === 409) return "dup"; if (!r.ok) throw new Error(r.status);
+      if (r.status === 409) return "dup"; if (!r.ok) throw await bad(r);
       nick = n; jset(LS.nick, nick); status = "ok";
       for (const id in initial) queue[hash(id)] = initial[id] ? 1 : 0; jset(LS.q, queue); emit(); await flush(); return "ok";
     },
     async login(n) { // 없으면 "none", 있으면 체크 맵(hash->1)
-      n = n.trim(); const r = await req(`users?nick=eq.${q(n)}&select=nick`); if (!r.ok) throw new Error(r.status);
+      n = n.trim(); const r = await req(`users?nick=eq.${q(n)}&select=nick`); if (!r.ok) throw await bad(r);
       const u = await r.json(); if (!u.length) return "none";
       const m = await loadChecks(n); nick = n; jset(LS.nick, nick); status = "ok"; emit(); return m;
     },
