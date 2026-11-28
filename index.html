@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f2937">
+<title>마법고 상자 위치 체크리스트 (샘플)</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="top"><h1 id="title">마법고 상자 위치</h1><button id="acct" class="acct" aria-label="계정">☁ 로그인</button><div class="total"><b id="totalDone">0</b> / <span id="totalAll">0</span></div></div>
+  <div class="bar"><i id="totalBar"></i></div>
+  <nav id="tabs" aria-label="구역"></nav>
+  <div class="tools">
+    <input id="q" type="search" placeholder="장소·던전·아이템 검색" autocomplete="off">
+    <label class="sw"><input id="hideDone" type="checkbox"> 체크 숨김</label>
+    <button id="menuBtn" aria-label="메뉴">⋯</button>
+  </div>
+</header>
+<main><div id="list"></div></main>
+
+<div id="viewer" hidden>
+  <div class="backdrop" data-close></div>
+  <section class="sheet" role="dialog" aria-modal="true">
+    <div class="vhead"><div><b id="vTitle"></b><div id="vSub"></div></div><button data-close aria-label="닫기">✕</button></div>
+    <div class="seg" id="vSeg" hidden></div>
+    <div class="frame" id="vFrame"></div>
+    <div class="vfoot"><button id="vPrev">◀ 이전</button><span id="vPos" class="gc"></span><button id="vNext">다음 ▶</button></div>
+    <label class="vcheck" id="vCheckRow"><input id="vCheck" type="checkbox"> 이 상자 체크</label>
+  </section>
+</div>
+
+<div id="menu" hidden>
+  <div class="backdrop" data-close></div>
+  <section class="sheet small">
+    <button id="exportBtn">진행 상태 복사 (백업)</button>
+    <button id="importBtn">백업에서 복원</button>
+    <button id="resetZone">이 구역 체크 전체 해제</button>
+    <button id="resetAll" class="danger">전체 초기화</button>
+    <textarea id="io" placeholder="백업 문자열을 여기에 붙여넣고 '백업에서 복원'을 누르세요" rows="3"></textarea>
+    <button data-close>닫기</button>
+  </section>
+</div>
+<div id="acctDlg" hidden>
+  <div class="backdrop" data-close></div>
+  <section class="sheet small" role="dialog" aria-modal="true">
+    <b id="acctTitle">닉네임으로 진행 상황 저장</b>
+    <p class="hint" id="acctHint">닉네임을 정하면 체크 상태가 온라인에 저장되어, 다른 기기에서도 이어서 쓸 수 있습니다.</p>
+    <input id="nick" type="text" maxlength="12" placeholder="닉네임 (2~12자)" autocomplete="off">
+    <div id="acctMsg" class="msg"></div>
+    <button id="regBtn" class="primary">새 닉네임으로 등록</button>
+    <button id="loginBtn">기존 닉네임으로 불러오기</button>
+    <button id="logoutBtn" hidden>이 기기에서 로그아웃</button>
+    <button data-close>닫기</button>
+  </section>
+</div>
+<div id="toast" hidden></div>
+<script src="config.js"></script>
+<script src="sync.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
