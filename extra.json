@@ -1,0 +1,43 @@
+{
+ "items": [
+  {
+   "id": "map",
+   "title": "어둠학파 가는 길 지도",
+   "kind": "image",
+   "src": "",
+   "text": ""
+  },
+  {
+   "id": "dungeon",
+   "title": "고대 던전 속성별 위치",
+   "kind": "image",
+   "src": ""
+  },
+  {
+   "id": "mana",
+   "title": "마나중 위치",
+   "kind": "check",
+   "rows": []
+  },
+  {
+   "id": "quest",
+   "title": "퀘스트 종류 및 시작 방법",
+   "kind": "accordion",
+   "rows": []
+  },
+  {
+   "id": "card",
+   "title": "캐릭터 카드",
+   "kind": "check",
+   "note": "해당 항목은 도감 순서대로 정렬해놨습니다.",
+   "rows": []
+  },
+  {
+   "id": "staff",
+   "title": "지팡이 체크리스트",
+   "kind": "check",
+   "note": "해당 항목은 도감 순서대로 정렬해놨습니다.",
+   "rows": []
+  }
+ ]
+}

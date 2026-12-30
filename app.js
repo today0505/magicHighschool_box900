@@ -1,7 +1,8 @@
 (() => {
-  const KEY = "mbg.checked.v2", LAST = "mbg.zone.v2", FOLD = "mbg.fold.v2";
+  const KEY = "mbg.checked.v2", LASTK = "mbg.zone.v2", FOLD = "mbg.fold.v2", GAMEK = "mbg.game", THEME = "mbg.theme";
+  const GP = "은하고/"; // 은하고 항목 id 접두어(마법고와 기록이 섞이지 않게)
   const $ = (s) => document.querySelector(s);
-  let data, zi = 0, nav = [], cur = -1, sub = 0, PK = { n: 20, count: 1 }, byHash = {};
+  let data, games = {}, game = "magic", extra = null, xp = null, zi = 0, nav = [], cur = -1, sub = 0, PK = { n: 20, count: 1 }, byHash = {};
   const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   let checked = load(KEY, {}), fold = load(FOLD, {});
@@ -14,15 +15,27 @@
   const cnt = (ls) => ls.filter((l) => checked[l.id]).length;
   const hasImg = (l) => l.img && l.img.length > 0;
 
-  fetch("data.json").then((r) => r.json()).then(async (d) => {
-    data = d; PK = d.pack; $("#title").textContent = d.title;
-    d.zones.forEach((z) => zoneLeaves(z).forEach((l) => (byHash[Sync.hash(l.id)] = l.id)));
-    zi = Math.min(+localStorage.getItem(LAST) || 0, d.zones.length - 1);
-    $("#totalAll").textContent = d.zones.reduce((n, z) => n + zoneLeaves(z).length, 0);
-    render(); acctBtn();
+  const getj = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const LAST = () => LASTK + "." + game;
+  Promise.all([getj("data.json"), getj("data_galaxy.json"), getj("extra.json")]).then(async ([d1, d2, ex]) => {
+    if (!d1) { $("#list").innerHTML = '<p class="empty">data.json을 불러오지 못했습니다.</p>'; return; }
+    if (d2) d2.zones.forEach((z) => zoneLeaves(z).forEach((l) => (l.id = GP + l.id)));
+    games = { magic: d1, galaxy: d2 }; extra = ex;
+    [d1, d2].forEach((d) => d && d.zones.forEach((z) => zoneLeaves(z).forEach((l) => (byHash[Sync.hash(l.id)] = l.id))));
+    if (ex) ex.items.forEach((p) => (p.rows || []).forEach((r) => { r.id = `extra/${p.id}/${r.label}`; byHash[Sync.hash(r.id)] = r.id; }));
+    const g = localStorage.getItem(GAMEK); setGame(g === "galaxy" && d2 ? "galaxy" : "magic", true);
+    acctBtn();
     if (Sync.nick) { await pullRemote(); Sync.flush(); }
     else if (Sync.enabled && !localStorage.getItem("mbg.skipAcct")) openAcct();
-  }).catch(() => { $("#list").innerHTML = '<p class="empty">data.json을 불러오지 못했습니다.</p>'; });
+  });
+  function setGame(g, init) {
+    game = g; data = games[g] || { title: "은하고 상자 위치", pack: { n: 20, count: 1 }, zones: [], empty: true };
+    PK = data.pack; $("#title").textContent = data.title; xp = null;
+    zi = data.zones.length ? Math.min(+localStorage.getItem(LAST()) || 0, data.zones.length - 1) : 0;
+    if (g === "galaxy" && !data.zones.length) zi = 0;
+    try { localStorage.setItem(GAMEK, g); } catch {}
+    $("#q").value = ""; if (!init) window.scrollTo(0, 0); render();
+  }
 
   // ---- 온라인 동기화 ----
   function applyRemote(map) { // 서버 상태를 기준으로 하되, 아직 못 보낸 변경은 위에 덧씌움
@@ -38,6 +51,15 @@
   }
   Sync.onStatus(acctBtn);
   const change = (ids, v) => { const ch = {}; ids.forEach((id) => { if (v) checked[id] = 1; else delete checked[id]; ch[id] = v; }); store(KEY, checked); Sync.push(ch); };
+
+  // ---- 화면 모드 (다크/라이트) ----
+  const themeIcon = () => { const t = document.documentElement.dataset.theme; $("#themeBtn").textContent = t === "light" ? "☾" : "☀"; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === "light" ? "#1f2937" : "#14161b"; };
+  $("#themeBtn").onclick = () => { const t = document.documentElement.dataset.theme === "light" ? "dark" : "light"; document.documentElement.dataset.theme = t; try { localStorage.setItem(THEME, t); } catch {} themeIcon(); };
+  themeIcon();
+  // ---- 상자 위치 전환 ----
+  $("#gameBtn").onclick = () => { $("#gMagic").classList.toggle("primary", game === "magic"); $("#gGalaxy").classList.toggle("primary", game === "galaxy"); $("#gGalaxy").textContent = "은하고 상자 위치" + (games.galaxy ? "" : " (준비 중)"); $("#gameDlg").hidden = false; };
+  $("#gMagic").onclick = () => { closeAll(); if (game !== "magic") setGame("magic"); };
+  $("#gGalaxy").onclick = () => { closeAll(); if (game !== "galaxy") setGame("galaxy"); };
 
   // ---- 계정 창 ----
   function openAcct() {
@@ -104,8 +126,10 @@
   function render() {
     const q = $("#q").value.trim().toLowerCase(), hide = $("#hideDone").checked;
     nav = []; let html = "";
+    if (data.empty) { $("#list").innerHTML = '<p class="empty">은하고 상자 자료가 아직 준비되지 않았습니다.</p>'; $("#totalAll").textContent = 0; stats(); return; }
+    if (zi === -1 && !q) { $("#list").innerHTML = renderExtra(); stats(); return; }
     if (q) data.zones.forEach((z, i) => { const h = zoneHtml(i, q, hide); if (h) html += `<div class="zh">${esc(z.name)}</div>` + h; });
-    else html = zoneHtml(zi, q, hide);
+    else html = zoneHtml(Math.max(zi, 0), q, hide);
     $("#list").innerHTML = html || '<p class="empty">표시할 항목이 없습니다.</p>';
     $("#list").querySelectorAll("input[data-callall],input[data-all]").forEach((el) => {
       const ls = leavesFor(el.dataset.callall ?? el.dataset.all, el.dataset.callall != null);
@@ -116,17 +140,19 @@
   const leavesFor = (key, card) => { const p = key.split(":").map(Number); const c = data.zones[p[0]].cards[p[1]]; return card ? cardLeaves(c) : c.items[p[2]].rows; };
 
   function stats() {
-    const all = data.zones.flatMap(zoneLeaves), n = cnt(all);
+    const all = data.zones.flatMap(zoneLeaves), n = cnt(all); $("#totalAll").textContent = all.length;
     $("#totalDone").textContent = n; $("#totalBar").style.width = (n / Math.max(all.length, 1) * 100) + "%";
-    const tabs = $("#tabs"); tabs.innerHTML = "";
+    const tabs = $("#tabs"); tabs.innerHTML = ""; if (data.empty) return;
     data.zones.forEach((x, i) => {
       const L = zoneLeaves(x), b = document.createElement("button");
       b.className = (i === zi ? "on " : "") + (cnt(L) === L.length ? "done" : "");
       b.innerHTML = `${esc(x.name)}<small>${cnt(L)}/${L.length}</small>`;
-      b.onclick = () => { zi = i; store(LAST, i); $("#q").value = ""; render(); window.scrollTo(0, 0); };
+      b.onclick = () => { zi = i; store(LAST(), i); $("#q").value = ""; render(); window.scrollTo(0, 0); };
       tabs.appendChild(b);
       if (i === zi) setTimeout(() => b.scrollIntoView({ inline: "center", block: "nearest" }), 0);
     });
+    if (game === "magic" && extra) { const b = document.createElement("button"); b.className = "etc" + (zi === -1 ? " on" : ""); b.textContent = "기타 항목";
+      b.onclick = () => { zi = -1; xp = null; $("#q").value = ""; render(); window.scrollTo(0, 0); }; tabs.appendChild(b); if (zi === -1) setTimeout(() => b.scrollIntoView({ inline: "center", block: "nearest" }), 0); }
   }
 
   $("#list").addEventListener("change", (e) => {
@@ -139,9 +165,30 @@
   $("#list").addEventListener("click", (e) => {
     const f = e.target.closest("[data-fold]");
     if (f) { const k = f.dataset.fold; fold[k] = !fold[k]; store(FOLD, fold); f.closest(".card").classList.toggle("closed", !!fold[k]); return; }
+    const xo = e.target.closest("[data-xopen]"); if (xo) { xp = xo.dataset.xopen; render(); window.scrollTo(0, 0); return; }
+    if (e.target.closest("[data-xback]")) { xp = null; render(); window.scrollTo(0, 0); return; }
     const b = e.target.closest("[data-view]"); if (b) open(b.dataset.view);
   });
   $("#q").addEventListener("input", render); $("#hideDone").addEventListener("change", render);
+
+  // ---- 기타 항목 (마법고 전용) ----
+  let rwIdx = null;
+  function sources(label) { // 보상 자료에서 이 이름을 보상으로 주는 상자 찾기
+    if (!rwIdx) { rwIdx = []; games.magic.zones.forEach((z) => zoneLeaves(z).forEach((l) => l.rw && rwIdx.push([l.rw.toLowerCase(), z.name + " " + l.label]))); }
+    const k = label.toLowerCase(); return rwIdx.filter((r) => r[0] === k || r[0].includes(k)).map((r) => r[1]).slice(0, 3);
+  }
+  function renderExtra() {
+    if (!xp) return '<div class="card plain"><div class="body xlist">' + extra.items.map((p) => `<div class="xrow"><button class="txt" data-xopen="${esc(p.id)}"><span>${esc(p.title)}</span><em>${p.kind === "check" ? `${cnt(p.rows || [])}/${(p.rows || []).length}` : ""}</em></button><span class="arr">›</span></div>`).join("") + "</div></div>";
+    const p = extra.items.find((x) => x.id === xp); let body = "";
+    const head = `<div class="xhead"><button class="xb" data-xback>←</button>${esc(p.title)}</div>` + (p.note ? `<p class="xnote">${esc(p.note)}</p>` : "");
+    if (p.kind === "image") body = p.src ? `<img class="xi" src="${esc(p.src)}" alt="${esc(p.title)}" onerror="this.outerHTML='<p class=\\'empty\\'>이미지를 불러오지 못했습니다.</p>'">${p.text ? `<p class="xnote">${esc(p.text)}</p>` : ""}` : '<p class="empty">자료 준비 중입니다.</p>';
+    else if (p.kind === "accordion") body = (p.rows || []).length ? p.rows.map((r) => `<details class="xacc"><summary>${esc(r.label)}</summary><div>${esc(r.text || "")}</div></details>`).join("") : '<p class="empty">자료 준비 중입니다.</p>';
+    else if (!(p.rows || []).length) body = '<p class="empty">자료 준비 중입니다.</p>';
+    else { nav = p.rows.map((r) => ({ id: r.id, label: r.label, src: r.src, rw: r.sub || "" }));
+      body = '<section class="card plain"><div class="body"><ul>' + p.rows.map((r) => { const s = r.sub || (sources(r.label).length ? "획득: " + sources(r.label).join(" / ") : "");
+        return `<li class="${checked[r.id] ? "checked" : ""}" data-leaf="${esc(r.id)}"><label class="cb"><input type="checkbox" ${checked[r.id] ? "checked" : ""}></label><button class="txt" ${r.src ? `data-view="${esc(r.id)}"` : ""}><span class="loc">${esc(r.label)}</span>${s ? `<span class="rw">${esc(s)}</span>` : ""}</button><span class="cam${r.src ? "" : " off"}">🖼</span></li>`; }).join("") + "</ul></div></section>"; }
+    return head + body;
+  }
 
   // ---- 이미지 뷰어 (스프라이트에서 잘라 표시) ----
   const packUrl = (i) => `img/p${String(Math.floor(i / PK.n)).padStart(2, "0")}.jpg`;
@@ -152,11 +199,12 @@
   }
   function show() {
     const l = nav[cur], fr = $("#vFrame"), seg = $("#vSeg");
-    $("#vTitle").textContent = l.label; $("#vSub").textContent = l.group ? "균열 위치(입구) 화면" : l.rw ? `보상: ${l.rw}` : "";
+    $("#vTitle").textContent = l.label; $("#vSub").textContent = l.group ? "균열 위치(입구) 화면" : l.src ? (l.rw || "") : l.rw ? `보상: ${l.rw}` : "";
     $("#vPos").textContent = `${cur + 1} / ${nav.length}`;
     $("#vCheckRow").hidden = !!l.group; $("#vCheck").checked = !!checked[l.id];
     fr.innerHTML = "";
-    if (!hasImg(l)) fr.innerHTML = '<p class="miss">이 항목의 이미지가 없습니다.</p>';
+    if (l.src) { const im = document.createElement("img"); im.className = "pimg"; im.src = l.src; fr.appendChild(im); }
+    else if (!hasImg(l)) fr.innerHTML = '<p class="miss">이 항목의 이미지가 없습니다.</p>';
     else fr.appendChild(pic(l.img[Math.min(sub, l.img.length - 1)]));
     seg.hidden = !(l.img && l.img.length > 1);
     if (!seg.hidden) seg.innerHTML = `<button data-s="0" class="${sub === 0 ? "on" : ""}">상자 위치</button><button data-s="1" class="${sub === 1 ? "on" : ""}">균열 입구 위치</button>`;
@@ -165,7 +213,7 @@
   function open(id) { cur = nav.findIndex((l) => l.id === id); if (cur < 0) return; sub = 0; show(); $("#viewer").hidden = false; document.body.style.overflow = "hidden"; }
   const go = (d) => { const n = cur + d; if (n >= 0 && n < nav.length) { cur = n; sub = 0; show(); } };
   $("#vSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-s]"); if (b) { sub = +b.dataset.s; show(); } });
-  const closeAll = () => { $("#viewer").hidden = true; $("#menu").hidden = true; $("#acctDlg").hidden = true; document.body.style.overflow = ""; render(); };
+  const closeAll = () => { $("#viewer").hidden = true; $("#menu").hidden = true; $("#acctDlg").hidden = true; $("#gameDlg").hidden = true; document.body.style.overflow = ""; render(); };
   document.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) { if (!$("#acctDlg").hidden) localStorage.setItem("mbg.skipAcct", "1"); closeAll(); } });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); if (!$("#viewer").hidden) { if (e.key === "ArrowLeft") go(-1); if (e.key === "ArrowRight") go(1); } });
   $("#vPrev").onclick = () => go(-1); $("#vNext").onclick = () => go(1);
@@ -179,6 +227,6 @@
   $("#exportBtn").onclick = async () => { const s = JSON.stringify(Object.keys(checked)); $("#io").value = s;
     try { await navigator.clipboard.writeText(s); toast("복사했습니다. 메모 앱 등에 붙여넣어 보관하세요"); } catch { $("#io").select(); toast("아래 문자열을 직접 복사하세요"); } };
   $("#importBtn").onclick = () => { try { const a = JSON.parse($("#io").value); if (!Array.isArray(a)) throw 0; const old = Object.keys(checked); change(old, false); change(a, true); render(); toast(`${a.length}개 복원했습니다`); } catch { toast("백업 문자열이 올바르지 않습니다"); } };
-  $("#resetZone").onclick = () => { if (!confirm("이 구역의 체크를 모두 해제할까요?")) return; change(zoneLeaves(data.zones[zi]).map((l) => l.id), false); closeAll(); };
+  $("#resetZone").onclick = () => { if (!confirm("이 구역의 체크를 모두 해제할까요?")) return; if (zi < 0) return closeAll(); change(zoneLeaves(data.zones[zi]).map((l) => l.id), false); closeAll(); };
   $("#resetAll").onclick = () => { if (!confirm("모든 체크를 초기화할까요?")) return; change(Object.keys(checked), false); closeAll(); };
 })();

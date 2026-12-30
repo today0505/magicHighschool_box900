@@ -1,5 +1,4 @@
 :root{--bg:#f4f5f7;--card:#fff;--fg:#111827;--sub:#6b7280;--line:#e5e7eb;--acc:#4f46e5;--ok:#16a34a;--hd:#1f2937}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--fg:#f3f4f6;--sub:#9ca3af;--line:#2a2f3a;--acc:#818cf8;--ok:#4ade80;--hd:#14161b}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 header{position:sticky;top:0;z-index:5;background:var(--hd);color:#fff;padding:env(safe-area-inset-top) 12px 8px}
@@ -62,7 +61,7 @@ li.checked{opacity:.55}li.checked .loc{text-decoration:line-through}
 li.group{background:rgba(127,127,127,.07)}
 li.group .loc{font-weight:700}
 li.child{padding-left:22px}
-.pu{color:#b45fa4}@media (prefers-color-scheme:dark){.pu{color:#d9a0cd}}
+.pu{color:#b45fa4}
 .gc{flex:none;align-self:center;margin-right:10px;font-size:12px;color:var(--sub)}
 .cam{flex:none;align-self:center;margin-right:10px;font-size:15px}
 .noimg{opacity:.5}
@@ -73,7 +72,7 @@ li.child{padding-left:22px}
 .card.plain .sh{display:none}
 .card.plain .body li{border-top:0}
 .card .badge{font-size:11px;font-weight:600;color:#fff;background:#b45fa4;border-radius:8px;padding:1px 6px;margin-left:6px}
-li.dun .loc{color:#b45fa4}@media (prefers-color-scheme:dark){li.dun .loc{color:#d9a0cd}}
+li.dun .loc{color:#b45fa4}
 .frame{aspect-ratio:auto;max-height:none;min-height:0}
 .pic{width:100%;aspect-ratio:960/444;background-repeat:no-repeat;background-color:#000}
 .miss{padding:28px 16px;line-height:1.6;font-size:15px}
@@ -90,7 +89,27 @@ li.dun .loc{color:#b45fa4}@media (prefers-color-scheme:dark){li.dun .loc{color:#
 .sheet input[type=text]{width:100%;font-size:17px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .small .primary{background:var(--acc);color:#fff;border-color:var(--acc)}
 .vrw{color:var(--sub);font-size:14px;margin-top:2px}
-/* ---- v5: 어두운 배경 + 모든 글자 흰색 ---- */
-:root{--bg:#0f1115;--card:#1a1d24;--fg:#fff;--sub:#fff;--line:#2a2f3a;--acc:#6366f1;--ok:#4ade80;--hd:#14161b;color-scheme:dark}
-body,header,.card,li,.txt,.loc,.itm,.rw,.zh,.cnt,.gc,.vrw,.vnav,.hint,.msg,.msg.ok,.empty,.ghead,.pu,li.dun .loc,.warn,.small .danger,.vfoot a,#vItem,.acct,.tm,.frame,.sheet,.sheet input,.small button,.small textarea,.seg button,.vfoot button,#tabs button{color:#fff!important}
-.itm,.rw,.vrw,.cnt,.gc,.vnav,.hint,.zh{opacity:.78}
+/* ---- 다크(기본)/라이트 모드 ---- */
+:root[data-theme=dark]{--bg:#0f1115;--card:#1a1d24;--fg:#fff;--sub:#fff;--line:#2a2f3a;--acc:#6366f1;--ok:#4ade80;--hd:#14161b;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark] :is(body,header,.card,li,.txt,.loc,.itm,.rw,.zh,.cnt,.gc,.vrw,.vnav,.hint,.msg,.msg.ok,.empty,.ghead,.pu,li.dun .loc,.warn,.small .danger,.vfoot a,#vItem,.acct,.tm,.frame,.sheet,.sheet input,.small button,.small textarea,.seg button,.vfoot button,#tabs button,.xnote,.xrow,.xrow em,.gbtn){color:#fff!important}
+:root[data-theme=dark] :is(.itm,.rw,.vrw,.cnt,.gc,.vnav,.hint,.zh){opacity:.78}
+/* 상단 버튼 */
+.top{gap:8px}.top h1{flex:none}
+.gbtn{border:0;border-radius:8px;background:#374151;color:#e5e7eb;font-size:17px;line-height:1;width:32px;height:30px;padding:0;cursor:pointer;flex:none}
+.gbtn.round{border-radius:50%;width:28px;height:28px;font-size:15px}
+.acct{margin-right:0}
+/* 기타 항목 */
+#tabs button.etc{box-shadow:inset 0 0 0 1px #a78bfa}
+.xlist .xrow{display:flex;align-items:center;border-top:1px solid var(--line)}
+.xlist .xrow:first-child{border-top:0}
+.xrow .txt{flex:1;text-align:left;background:none;border:0;padding:12px 6px 12px 12px;font:inherit;color:var(--fg);cursor:pointer}
+.xrow .txt span{display:block;font-weight:600}.xrow .txt em{display:block;font-style:normal;font-size:12px;opacity:.78}
+.xrow .arr{margin-right:12px;opacity:.6}
+.xhead{display:flex;align-items:center;gap:8px;margin:4px 2px 8px;font-weight:700}
+.xhead .xb{border:0;background:#374151;color:#fff;border-radius:8px;width:32px;height:30px;font-size:16px;cursor:pointer}
+.xnote{margin:0 2px 10px;font-size:14px;opacity:.85}
+.xi{display:block;width:100%;border-radius:10px}
+.xacc{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.xacc summary{padding:12px;font-weight:600;cursor:pointer}.xacc div{padding:0 12px 12px;font-size:14px;white-space:pre-wrap}
+.pimg{width:100%;display:block}
