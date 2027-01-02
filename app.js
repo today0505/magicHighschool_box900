@@ -1,5 +1,5 @@
 (() => {
-  const KEY = "mbg.checked.v2", LASTK = "mbg.zone.v2", FOLD = "mbg.fold.v2", GAMEK = "mbg.game", THEME = "mbg.theme";
+  const KEY = "mbg.checked.v2", LASTK = "mbg.zone.v2", FOLD = "mbg.fold.v2", GAMEK = "mbg.game";
   const GP = "은하고/"; // 은하고 항목 id 접두어(마법고와 기록이 섞이지 않게)
   const $ = (s) => document.querySelector(s);
   let data, games = {}, game = "magic", extra = null, xp = null, zi = 0, nav = [], cur = -1, sub = 0, PK = { n: 20, count: 1 }, byHash = {};
@@ -17,8 +17,9 @@
 
   const getj = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const LAST = () => LASTK + "." + game;
-  Promise.all([getj("data.json"), getj("data_galaxy.json"), getj("extra.json")]).then(async ([d1, d2, ex]) => {
+  Promise.all([getj("data.json"), getj("data_galaxy.json"), getj("extra.json"), getj("entrances.json")]).then(async ([d1, d2, ex, en]) => {
     if (!d1) { $("#list").innerHTML = '<p class="empty">data.json을 불러오지 못했습니다.</p>'; return; }
+    if (en) d1.zones.forEach((z) => z.cards.forEach((c) => cardLeaves(c).forEach((l) => { const p = en[l.id] || en[`${z.name}/${c.name}/${l.label}`] || en[`${z.name}/${l.label}`]; if (p) l.ent = p; })));
     if (d2) d2.zones.forEach((z) => zoneLeaves(z).forEach((l) => (l.id = GP + l.id)));
     games = { magic: d1, galaxy: d2 }; extra = ex;
     [d1, d2].forEach((d) => d && d.zones.forEach((z) => zoneLeaves(z).forEach((l) => (byHash[Sync.hash(l.id)] = l.id))));
@@ -52,10 +53,6 @@
   Sync.onStatus(acctBtn);
   const change = (ids, v) => { const ch = {}; ids.forEach((id) => { if (v) checked[id] = 1; else delete checked[id]; ch[id] = v; }); store(KEY, checked); Sync.push(ch); };
 
-  // ---- 화면 모드 (다크/라이트) ----
-  const themeIcon = () => { const t = document.documentElement.dataset.theme; $("#themeBtn").textContent = t === "light" ? "☾" : "☀"; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = t === "light" ? "#1f2937" : "#14161b"; };
-  $("#themeBtn").onclick = () => { const t = document.documentElement.dataset.theme === "light" ? "dark" : "light"; document.documentElement.dataset.theme = t; try { localStorage.setItem(THEME, t); } catch {} themeIcon(); };
-  themeIcon();
   // ---- 상자 위치 전환 ----
   $("#gameBtn").onclick = () => { $("#gMagic").classList.toggle("primary", game === "magic"); $("#gGalaxy").classList.toggle("primary", game === "galaxy"); $("#gGalaxy").textContent = "은하고 상자 위치" + (games.galaxy ? "" : " (준비 중)"); $("#gameDlg").hidden = false; };
   $("#gMagic").onclick = () => { closeAll(); if (game !== "magic") setGame("magic"); };
@@ -204,9 +201,10 @@
     $("#vCheckRow").hidden = !!l.group; $("#vCheck").checked = !!checked[l.id];
     fr.innerHTML = "";
     if (l.src) { const im = document.createElement("img"); im.className = "pimg"; im.src = l.src; fr.appendChild(im); }
+    else if (sub === 1 && l.ent) { const im = document.createElement("img"); im.className = "pimg"; im.src = l.ent; fr.appendChild(im); }
     else if (!hasImg(l)) fr.innerHTML = '<p class="miss">이 항목의 이미지가 없습니다.</p>';
     else fr.appendChild(pic(l.img[Math.min(sub, l.img.length - 1)]));
-    seg.hidden = !(l.img && l.img.length > 1);
+    seg.hidden = !((l.img && l.img.length > 1) || (l.ent && hasImg(l)));
     if (!seg.hidden) seg.innerHTML = `<button data-s="0" class="${sub === 0 ? "on" : ""}">상자 위치</button><button data-s="1" class="${sub === 1 ? "on" : ""}">균열 입구 위치</button>`;
     $("#vPrev").disabled = cur <= 0; $("#vNext").disabled = cur >= nav.length - 1;
   }

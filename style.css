@@ -89,15 +89,9 @@ li.dun .loc{color:#b45fa4}
 .sheet input[type=text]{width:100%;font-size:17px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
 .small .primary{background:var(--acc);color:#fff;border-color:var(--acc)}
 .vrw{color:var(--sub);font-size:14px;margin-top:2px}
-/* ---- 다크(기본)/라이트 모드 ---- */
-:root[data-theme=dark]{--bg:#0f1115;--card:#1a1d24;--fg:#fff;--sub:#fff;--line:#2a2f3a;--acc:#6366f1;--ok:#4ade80;--hd:#14161b;color-scheme:dark}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark] :is(body,header,.card,li,.txt,.loc,.itm,.rw,.zh,.cnt,.gc,.vrw,.vnav,.hint,.msg,.msg.ok,.empty,.ghead,.pu,li.dun .loc,.warn,.small .danger,.vfoot a,#vItem,.acct,.tm,.frame,.sheet,.sheet input,.small button,.small textarea,.seg button,.vfoot button,#tabs button,.xnote,.xrow,.xrow em,.gbtn){color:#fff!important}
-:root[data-theme=dark] :is(.itm,.rw,.vrw,.cnt,.gc,.vnav,.hint,.zh){opacity:.78}
 /* 상단 버튼 */
 .top{gap:8px}.top h1{flex:none}
 .gbtn{border:0;border-radius:8px;background:#374151;color:#e5e7eb;font-size:17px;line-height:1;width:32px;height:30px;padding:0;cursor:pointer;flex:none}
-.gbtn.round{border-radius:50%;width:28px;height:28px;font-size:15px}
 .acct{margin-right:0}
 /* 기타 항목 */
 #tabs button.etc{box-shadow:inset 0 0 0 1px #a78bfa}
