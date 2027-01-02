@@ -4,14 +4,14 @@
    "id": "map",
    "title": "어둠학파 가는 길 지도",
    "kind": "image",
-   "src": "",
+   "src": "img/wayToDarkness.png",
    "text": ""
   },
   {
    "id": "dungeon",
    "title": "고대 던전 속성별 위치",
    "kind": "image",
-   "src": ""
+   "src": "img/wayToAncient.png"
   },
   {
    "id": "mana",
