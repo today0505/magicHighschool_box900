@@ -222,9 +222,6 @@
 
   // ---- 메뉴 ----
   $("#menuBtn").onclick = () => ($("#menu").hidden = false);
-  $("#exportBtn").onclick = async () => { const s = JSON.stringify(Object.keys(checked)); $("#io").value = s;
-    try { await navigator.clipboard.writeText(s); toast("복사했습니다. 메모 앱 등에 붙여넣어 보관하세요"); } catch { $("#io").select(); toast("아래 문자열을 직접 복사하세요"); } };
-  $("#importBtn").onclick = () => { try { const a = JSON.parse($("#io").value); if (!Array.isArray(a)) throw 0; const old = Object.keys(checked); change(old, false); change(a, true); render(); toast(`${a.length}개 복원했습니다`); } catch { toast("백업 문자열이 올바르지 않습니다"); } };
   $("#resetZone").onclick = () => { if (!confirm("이 구역의 체크를 모두 해제할까요?")) return; if (zi < 0) return closeAll(); change(zoneLeaves(data.zones[zi]).map((l) => l.id), false); closeAll(); };
   $("#resetAll").onclick = () => { if (!confirm("모든 체크를 초기화할까요?")) return; change(Object.keys(checked), false); closeAll(); };
 })();
