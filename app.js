@@ -86,7 +86,7 @@
   // ---- 표시 ----
   function nameHtml(label, kind) {
     const m = label.match(/^(균열 - )(.*)$/);
-    if (m) return `${esc(m[1])}<span class="pu">${esc(m[2])}</span>`;
+    if (m) return `<span class="ri">${esc(m[2])}</span><span class="badge rift">균열</span>`;
     return kind === "dungeon" ? `<span class="pu">${esc(label)}</span>` : esc(label);
   }
   const rowHtml = (l, cls, kind) => `<li class="${cls}${kind === "dungeon" ? " dun" : ""}${checked[l.id] ? " checked" : ""}${hasImg(l) ? "" : " noimg"}" data-leaf="${esc(l.id)}">

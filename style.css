@@ -71,6 +71,8 @@ li.child{padding-left:22px}
 /* ---- v3 ---- */
 .card.plain .sh{display:none}
 .card.plain .body li{border-top:0}
+.ri{color:#dc2626}
+.badge.rift,.card .badge.rift{background:#dc2626}
 .card .badge{font-size:11px;font-weight:600;color:#fff;background:#b45fa4;border-radius:8px;padding:1px 6px;margin-left:6px}
 li.dun .loc{color:#b45fa4}
 .frame{aspect-ratio:auto;max-height:none;min-height:0}
