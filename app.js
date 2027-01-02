@@ -91,9 +91,17 @@
     if (v) return `<span class="ri r${v}">${esc(m ? m[2] : label)}</span><span class="badge rift r${v}">균열</span>`;
     return kind === "dungeon" ? `<span class="pu">${esc(label)}</span>` : esc(label);
   }
+  // 균열 하위 항목(1),(2)… 표준 형식: 이름은 검정, 균열 알약만 태그 색. 균열이면 "균열 - "를 떼고 이름은 검정 고정, 균열 알약만 태그 색. 던전 카드 안에서도 동일
+  function leafName(l, kind, child) { // 묶음 안 하위 항목(child): 이름 검정 + 균열 알약만 태그 색. 하위 항목이 없는 단독 균열: 이름도 태그 색
+    const v = riftVar(l.sub) || (/^균열 - /.test(l.label) ? "0" : "");
+    if (v && child) return `<span class="ln">${esc(l.label.replace(/^균열 - /, ""))}</span><span class="badge rift r${v}">균열</span>`;
+    if (v) return nameHtml(l.label, undefined, l.sub);
+    return kind === "dungeon" ? esc(l.label) : nameHtml(l.label, undefined, l.sub);
+  }
+
   const rowHtml = (l, cls, kind) => `<li class="${cls}${kind === "dungeon" ? " dun" : ""}${checked[l.id] ? " checked" : ""}${hasImg(l) ? "" : " noimg"}" data-leaf="${esc(l.id)}">
       <label class="cb"><input type="checkbox" ${checked[l.id] ? "checked" : ""}></label>
-      <button class="txt" data-view="${esc(l.id)}"><span class="loc">${kind === "dungeon" ? esc(l.label) : nameHtml(l.label, undefined, l.sub)}</span>${l.rw ? `<span class="rw">${esc(l.rw)}</span>` : ""}</button>
+      <button class="txt" data-view="${esc(l.id)}"><span class="loc">${leafName(l, kind, cls === "child")}</span>${l.rw ? `<span class="rw">${esc(l.rw)}</span>` : ""}</button>
       <span class="cam${hasImg(l) ? "" : " off"}">🖼</span></li>`;
 
   function zoneHtml(Zi, q, hide) {
