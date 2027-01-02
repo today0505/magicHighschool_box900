@@ -84,14 +84,16 @@
   $("#logoutBtn").onclick = () => { Sync.logout(); acctBtn(); closeAll(); toast("로그아웃했습니다. 이 기기의 체크는 그대로 남아 있습니다."); };
 
   // ---- 표시 ----
-  function nameHtml(label, kind) {
+  function riftVar(v) { const m = /^rift(\d*)$/.exec(v || ""); return m ? (m[1] || "1") : ""; } // "rift"→1(빨강), "rift2"→2(하늘), "rift3"→3(분홍)
+  function nameHtml(label, kind, sub) { // sub(항목) 또는 kind(묶음)가 "rift", "rift2", "rift3" 이면 균열 표시. 이름이 "균열 - "로 시작해도 기본(빨강) 표시
     const m = label.match(/^(균열 - )(.*)$/);
-    if (m) return `<span class="ri">${esc(m[2])}</span><span class="badge rift">균열</span>`;
+    const v = riftVar(sub) || riftVar(kind) || (m ? "1" : "");
+    if (v) return `<span class="ri r${v}">${esc(m ? m[2] : label)}</span><span class="badge rift r${v}">균열</span>`;
     return kind === "dungeon" ? `<span class="pu">${esc(label)}</span>` : esc(label);
   }
   const rowHtml = (l, cls, kind) => `<li class="${cls}${kind === "dungeon" ? " dun" : ""}${checked[l.id] ? " checked" : ""}${hasImg(l) ? "" : " noimg"}" data-leaf="${esc(l.id)}">
       <label class="cb"><input type="checkbox" ${checked[l.id] ? "checked" : ""}></label>
-      <button class="txt" data-view="${esc(l.id)}"><span class="loc">${kind === "dungeon" ? esc(l.label) : nameHtml(l.label)}</span>${l.rw ? `<span class="rw">${esc(l.rw)}</span>` : ""}</button>
+      <button class="txt" data-view="${esc(l.id)}"><span class="loc">${kind === "dungeon" ? esc(l.label) : nameHtml(l.label, undefined, l.sub)}</span>${l.rw ? `<span class="rw">${esc(l.rw)}</span>` : ""}</button>
       <span class="cam${hasImg(l) ? "" : " off"}">🖼</span></li>`;
 
   function zoneHtml(Zi, q, hide) {

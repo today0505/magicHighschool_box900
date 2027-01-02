@@ -1,3 +1,5 @@
+/* 던전 색: 아래 한 줄만 바꾸면 던전 글자·알약 색이 함께 바뀝니다 */
+:root{--dungeon:#b45fa4}
 :root{--bg:#f4f5f7;--card:#fff;--fg:#111827;--sub:#6b7280;--line:#e5e7eb;--acc:#4f46e5;--ok:#16a34a;--hd:#1f2937}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 -apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
@@ -61,7 +63,7 @@ li.checked{opacity:.55}li.checked .loc{text-decoration:line-through}
 li.group{background:rgba(127,127,127,.07)}
 li.group .loc{font-weight:700}
 li.child{padding-left:22px}
-.pu{color:#b45fa4}
+.pu{color:var(--dungeon)}
 .gc{flex:none;align-self:center;margin-right:10px;font-size:12px;color:var(--sub)}
 .cam{flex:none;align-self:center;margin-right:10px;font-size:15px}
 .noimg{opacity:.5}
@@ -73,7 +75,9 @@ li.child{padding-left:22px}
 .card.plain .body li{border-top:0}
 .ri{color:#dc2626}
 .badge.rift,.card .badge.rift{background:#dc2626}
-.card .badge{font-size:11px;font-weight:600;color:#fff;background:#b45fa4;border-radius:8px;padding:1px 6px;margin-left:6px}
+.ri.r2{color:#0e86b8}.badge.rift.r2,.card .badge.rift.r2{background:#83d8ff;color:#0b3a52}
+.ri.r3{color:#b23fb5}.badge.rift.r3,.card .badge.rift.r3{background:#febcff;color:#5a1a5c}
+.card .badge{font-size:11px;font-weight:600;color:#fff;background:var(--dungeon);border-radius:8px;padding:1px 6px;margin-left:6px}
 li.dun .loc{color:#b45fa4}
 .frame{aspect-ratio:auto;max-height:none;min-height:0}
 .pic{width:100%;aspect-ratio:960/444;background-repeat:no-repeat;background-color:#000}
